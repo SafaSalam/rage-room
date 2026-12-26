@@ -3,9 +3,9 @@
 import { convexHull } from './geometry.js';
 import { fitLabel } from './label.js';
 
-export const INK = '#3d0718';
-const WHITE = '#fff8f6', COBALT = '#2340e8', YOLK = '#ffc629', TOMATO = '#e5352b', SKY = '#8fd3f4', GREEN = '#1d7a4f';
-const DISPLAY = '"Dela Gothic One", Impact, sans-serif';
+export const INK = '#14110f';
+const WHITE = '#ddd5c4', COBALT = '#2d4a6b', YOLK = '#c08d26', TOMATO = '#9c2a1f', SKY = '#86a0a3', GREEN = '#36563a';
+export const DISPLAY = '"Big Shoulders Stencil", Impact, sans-serif';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -16,29 +16,55 @@ function shape(c, fill, path, line = 5) {
   c.fillStyle = fill;
   c.fill();
   if (line) {
-    c.lineWidth = line;
+    c.lineWidth = line * 0.65;
     c.strokeStyle = INK;
-    c.lineJoin = 'round';
+    c.lineJoin = 'miter';
+    c.miterLimit = 3;
     c.stroke();
   }
 }
-const box = (c, fill, x, y, w, h, r = 6, line = 5) => shape(c, fill, (p) => p.roundRect(x, y, w, h, r), line);
+const box = (c, fill, x, y, w, h, r = 3, line = 5) => shape(c, fill, (p) => p.roundRect(x, y, w, h, r), line);
 const disc = (c, fill, x, y, r, line = 5) => shape(c, fill, (p) => p.arc(x, y, r, 0, Math.PI * 2), line);
 const poly = (c, fill, pts, line = 5) => shape(c, fill, (p) => pts.forEach(([x, y]) => p.lineTo(x, y)), line);
 const shine = (c, x, y, w, h) => {
-  c.fillStyle = 'rgba(255,255,255,.55)';
+  c.fillStyle = 'rgba(255,255,255,.28)';
   c.beginPath();
   c.roundRect(x, y, w, h, Math.min(w, h) / 2);
   c.fill();
 };
 
+// Years of neglect: light from above, dirt gathering low, scratches and specks.
+function weather(c, w, h) {
+  c.save();
+  c.globalCompositeOperation = 'source-atop';
+  const light = c.createLinearGradient(-w * 0.3, -h / 2, w * 0.3, h / 2);
+  light.addColorStop(0, 'rgba(255,240,215,.2)');
+  light.addColorStop(0.4, 'rgba(0,0,0,0)');
+  light.addColorStop(1, 'rgba(12,8,4,.5)');
+  c.fillStyle = light;
+  c.fillRect(-w / 2, -h / 2, w, h);
+  const between = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < (w * h) / 260; i++) {
+    c.fillStyle = Math.random() < 0.7 ? 'rgba(20,14,8,.3)' : 'rgba(235,225,205,.22)';
+    const s = between(0.8, 2.6);
+    c.fillRect(between(-w / 2, w / 2), between(-h / 2, h / 2), s, s);
+  }
+  for (let i = 0; i < 3 + w / 40; i++) {
+    const x = between(-w / 2, w / 2), y = between(-h / 2, h / 2);
+    c.strokeStyle = Math.random() < 0.5 ? 'rgba(20,14,8,.35)' : 'rgba(235,225,205,.25)';
+    c.lineWidth = between(0.6, 1.6);
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + between(-22, 22), y + between(-9, 9)); c.stroke();
+  }
+  c.restore();
+}
+
 function write(c, text, x, y, w, h, color, max = 40) {
   const measure = (t, size) => {
-    c.font = `${size}px ${DISPLAY}`;
+    c.font = `900 ${size}px ${DISPLAY}`;
     return c.measureText(t).width;
   };
   const { size, lines } = fitLabel(text, w, h, measure, max);
-  c.font = `${size}px ${DISPLAY}`;
+  c.font = `900 ${size}px ${DISPLAY}`;
   c.fillStyle = color;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -86,7 +112,7 @@ export const TYPES = {
       disc(c, TOMATO, 0, 28, 11, 0);
       shine(c, -17, -8, 6, 14);
     },
-    colors: [GREEN, '#8a3b12', SKY],
+    colors: [GREEN, '#4d2c17', SKY],
   },
   vase: {
     w: 110, h: 150, hp: 22, value: 45, material: 'ceramic', shards: 15,
@@ -128,9 +154,9 @@ export const TYPES = {
       box(c, INK, -38, 62, 34, 18, 8, 3); box(c, INK, 4, 62, 34, 18, 8, 3);
       shape(c, COBALT, (p) => { p.moveTo(-30, -8); p.lineTo(30, -8); p.quadraticCurveTo(46, 30, 40, 68); p.lineTo(-40, 68); p.quadraticCurveTo(-46, 30, -30, -8); });
       box(c, YOLK, -41, 38, 82, 11, 0, 3);
-      disc(c, '#ffc9a8', 0, -16, 25);
+      disc(c, '#b98f74', 0, -16, 25);
       shape(c, WHITE, (p) => { p.moveTo(-27, -14); p.quadraticCurveTo(0, -4, 27, -14); p.quadraticCurveTo(26, 26, 0, 40); p.quadraticCurveTo(-26, 26, -27, -14); }, 4);
-      disc(c, '#ff9a86', 0, -12, 7, 3);
+      disc(c, '#a4675a', 0, -12, 7, 3);
       disc(c, INK, -10, -22, 3, 0); disc(c, INK, 10, -22, 3, 0);
       shape(c, o.color, (p) => { p.moveTo(-32, -26); p.quadraticCurveTo(-14, -50, 2, -82); p.quadraticCurveTo(18, -52, 32, -26); p.quadraticCurveTo(0, -36, -32, -26); });
     },
@@ -140,11 +166,11 @@ export const TYPES = {
     w: 130, h: 100, hp: 22, value: 60, material: 'ceramic', shards: 14, burst: 'coins',
     outline: [[-60, -14], [-40, -44], [30, -44], [60, -10], [60, 12], [36, 47], [-44, 47], [-60, 14]],
     draw(c) {
-      const pig = '#ffb8c9';
+      const pig = '#a87d76';
       box(c, pig, -42, 22, 20, 25, 5); box(c, pig, 18, 22, 20, 25, 5);
       shape(c, pig, (p) => p.ellipse(-4, -2, 52, 37, 0, 0, Math.PI * 2));
       poly(c, pig, [[18, -34], [36, -46], [40, -22]]);
-      box(c, '#ff8fab', 42, -12, 18, 24, 8);
+      box(c, '#8d615b', 42, -12, 18, 24, 8);
       disc(c, INK, 30, -9, 4, 0);
       c.fillStyle = INK; c.fillRect(-22, -32, 26, 5);
       shine(c, -38, -16, 9, 18);
@@ -165,7 +191,7 @@ export const TYPES = {
   keyboard: {
     w: 210, h: 70, hp: 50, value: 40, material: 'plastic', shards: 16, outline: rect(206, 64),
     draw(c) {
-      box(c, '#e9dccb', -102, -31, 204, 62, 8);
+      box(c, '#a89c84', -102, -31, 204, 62, 8);
       for (let r = 0; r < 3; r++) for (let k = 0; k < 11; k++) box(c, r === 1 && k === 10 ? TOMATO : WHITE, -93 + k * 17, -23 + r * 16, 13, 12, 3, 2);
     },
     colors: ['beige'],
@@ -176,11 +202,11 @@ export const TYPES = {
     draw(c, o) {
       poly(c, WHITE, [[-56, -80], [56, -80], [62, -30], [-62, -30]]);
       if (o.label) write(c, o.label, 0, -57, 98, 40, INK, 22);
-      box(c, '#e9dccb', -104, -36, 208, 115, 12);
+      box(c, '#a89c84', -104, -36, 208, 115, 12);
       box(c, INK, -74, 18, 148, 18, 4, 0);
       poly(c, WHITE, [[-62, 28], [62, 28], [68, 62], [-68, 62]], 4);
       box(c, COBALT, 30, -22, 60, 26, 4, 4);
-      c.font = `13px ${DISPLAY}`; c.fillStyle = WHITE; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `900 15px ${DISPLAY}`; c.fillStyle = WHITE; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText('Jam', 60, -8);
       disc(c, TOMATO, -84, -14, 7, 3);
     },
@@ -202,20 +228,24 @@ export const TYPES = {
       for (let i = 0; i < 5; i++) c.fillRect(80, 20 + i * 10, 30, 5);
       shine(c, -92, -66, 10, 40);
     },
-    colors: [TOMATO, '#b5651d'],
+    colors: ['#3b3733', '#5b3f28'],
   },
   cabinet: {
     w: 440, h: 150, hp: 260, value: 90, material: 'wood', shards: 22, density: 0.004, outline: rect(434, 144),
     draw(c) {
-      box(c, YOLK, -217, -72, 434, 144, 6);
-      box(c, '#f0ad0a', -203, -56, 198, 112, 4, 4); box(c, '#f0ad0a', 5, -56, 198, 112, 4, 4);
+      box(c, '#4c5450', -217, -72, 434, 144, 2);
+      box(c, '#5c6560', -203, -56, 198, 112, 1, 4); box(c, '#5c6560', 5, -56, 198, 112, 1, 4);
+      c.fillStyle = INK;
+      for (let i = 0; i < 4; i++) { c.fillRect(-170, -40 + i * 9, 60, 3); c.fillRect(110, -40 + i * 9, 60, 3); }
       disc(c, WHITE, -22, 0, 8, 4); disc(c, WHITE, 22, 0, 8, 4);
     },
     colors: ['yellow'],
   },
   shelf: {
     w: 10, h: 26, hp: 150, value: 20, material: 'wood', shards: 12,
-    draw(c, o) { box(c, WHITE, -o.w / 2 + 3, -10, o.w - 6, 20, 3); },
+    draw(c, o) { box(c, '#7a5a38', -o.w / 2 + 3, -10, o.w - 6, 20, 1);
+      c.fillStyle = 'rgba(30,18,8,.4)';
+      for (let x = -o.w / 2 + 8; x < o.w / 2 - 50; x += 46) { c.fillRect(x, -4, 38, 1.5); c.fillRect(x + 14, 3, 30, 1.5); } },
     colors: ['white'],
   },
   bomb: {
@@ -246,6 +276,7 @@ export function build(name, { label = '', width, scale = 1 } = {}) {
   c.scale(SPRITE_SCALE * scale, SPRITE_SCALE * scale);
   c.translate(w / 2, h / 2);
   type.draw(c, { label, w, color: pick(type.colors) });
+  weather(c, w, h);
   const outline = type.outline || rect(w - 4, h - 4);
   const hull = convexHull(outline.map(([x, y]) => ({ x: x * scale, y: y * scale })));
   return { name, type, sprite, hull, w: w * scale, h: h * scale };
