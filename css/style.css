@@ -61,6 +61,14 @@ form input {
 form input::placeholder { color: #7a4a58; opacity: 1; }
 form button { background: var(--cobalt); border-radius: 0 6px 6px 0; }
 form button:hover { background: #3b56f5; }
+.paints { display: flex; justify-content: center; align-items: center; gap: 14px; height: 46px; }
+.paints[hidden], form[hidden] { display: none; }
+.paints fieldset { display: flex; margin: 0; padding: 0; border: 0; }
+.paints label { position: relative; width: 44px; height: 46px; display: grid; place-items: center; }
+.paints input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.paints span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #b0647c; }
+.paints input:checked + span { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--white); }
+.paints input:focus-visible + span { outline: 3px solid var(--yolk); outline-offset: 7px; }
 .actions { display: flex; gap: 4px; }
 .actions button { flex: 1 0 auto; }
 #restock.wanted { background: var(--yolk); color: var(--ink); }
@@ -82,14 +90,23 @@ dialog button:hover { background: #3b56f5; }
 
 @media (max-width: 1000px) {
   .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
-  form { grid-column: 1 / -1; grid-row: 1; max-width: none; }
+  form, .paints { grid-column: 1 / -1; grid-row: 1; max-width: none; }
 }
 @media (max-width: 640px) {
   .bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .weapons span { padding: 0 6px; }
+  .weapons span { padding: 0 5px; }
 }
 @media (max-height: 460px) {
   .bar { grid-template-columns: auto minmax(0, 1fr) auto; padding-top: 16px; padding-bottom: 6px; gap: 8px; }
-  form { grid-column: auto; grid-row: auto; }
-  .weapons span, .actions button, form button { padding: 0 10px; }
+  form, .paints { grid-column: auto; grid-row: auto; }
+  .weapons span, .bar button { padding: 0 9px; font-size: 16px; }
+  .paints { gap: 6px; }
+  .paints label { width: 38px; }
+}
+@media (max-width: 350px) {
+  .paints { gap: 8px; }
+  .paints label { width: 38px; }
+  .paints button { padding: 0 10px; }
+  .weapons { gap: 3px; }
+  .weapons span { padding: 0 3px; font-size: 16px; }
 }
