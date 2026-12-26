@@ -104,6 +104,9 @@ dialog button:hover { background: #3b56f5; }
   .paints label { width: 38px; }
 }
 @media (max-width: 350px) {
+  .paints { gap: 8px; }
+  .paints label { width: 38px; }
+  .paints button { padding: 0 10px; }
   .weapons { gap: 3px; }
   .weapons span { padding: 0 3px; font-size: 16px; }
 }
