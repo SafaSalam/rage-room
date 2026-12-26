@@ -1,10 +1,12 @@
 :root {
-  --pink: #ff91af;
-  --ink: #3d0718;
-  --floor: #7d1836;
-  --cobalt: #2340e8;
-  --white: #fff8f6;
-  --yolk: #ffc629;
+  --wall: #2b2824;
+  --ink: #1b1917;
+  --steel: #3b3936;
+  --steel-lit: #4b4844;
+  --bone: #e4dbc8;
+  --red: #a8231a;
+  --red-lit: #c42e22;
+  --hazard: #d9a021;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
@@ -13,80 +15,83 @@ body {
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100dvh;
   background: var(--ink);
-  color: var(--white);
-  font: 500 17px/1.4 "Familjen Grotesk", system-ui, sans-serif;
+  color: var(--bone);
+  font: 500 18px/1.4 "Barlow Semi Condensed", system-ui, sans-serif;
 }
 button, input { font: inherit; color: inherit; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-main { position: relative; background: var(--pink); }
+main { position: relative; background: var(--wall); }
 canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 canvas:focus { outline: none; }
-canvas:focus-visible { outline: 4px solid var(--cobalt); outline-offset: -4px; }
+canvas:focus-visible { outline: 4px solid var(--hazard); outline-offset: -4px; }
 
 button {
-  min-height: 46px; padding: 0 18px; border: 0; border-radius: 6px;
-  background: var(--floor); font-weight: 700; white-space: nowrap; cursor: pointer;
+  min-height: 46px; padding: 0 18px; border: 0; border-radius: 2px;
+  background: var(--steel); font-weight: 700; white-space: nowrap; cursor: pointer;
 }
-button:hover { background: #97234a; }
+button:hover { background: var(--steel-lit); }
 button:active { transform: translateY(2px); }
-:is(button, input):focus-visible, .weapons input:focus-visible + span { outline: 3px solid var(--yolk); outline-offset: 2px; }
+:is(button, input):focus-visible, .weapons input:focus-visible + span { outline: 3px solid var(--hazard); outline-offset: 2px; }
 
 .bar {
   position: relative;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 20px; align-items: center;
   padding: 22px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-.rage { position: absolute; inset: 0 0 auto; height: 10px; background: var(--floor); }
-.rage i { display: block; height: 100%; background: var(--yolk); transform: scaleX(0); transform-origin: left; }
+.rage { position: absolute; inset: 0 0 auto; height: 12px; background: #0f0e0d; }
+.rage i {
+  display: block; height: 100%; clip-path: inset(0 100% 0 0);
+  background: repeating-linear-gradient(115deg, var(--hazard) 0 16px, var(--ink) 16px 30px);
+}
 
 .weapons { display: flex; margin: 0; padding: 0; border: 0; gap: 4px; }
 .weapons label { position: relative; flex: 1 0 auto; }
 .weapons input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
 .weapons span {
   display: grid; place-items: center; min-height: 46px; padding: 0 18px;
-  border-radius: 6px; font-weight: 700; background: var(--floor);
+  border-radius: 2px; font-weight: 700; background: var(--steel);
 }
-.weapons input:hover + span { background: #97234a; }
-.weapons input:checked + span { background: var(--white); color: var(--ink); }
+.weapons input:hover + span { background: var(--steel-lit); }
+.weapons input:checked + span { background: var(--hazard); color: var(--ink); }
 
 form { display: flex; justify-self: center; width: 100%; max-width: 520px; }
 form input {
-  flex: 1; height: 46px; padding: 0 14px; border: 0; border-radius: 6px 0 0 6px;
-  background: var(--white); color: var(--ink);
+  flex: 1; height: 46px; padding: 0 14px; border: 0; border-radius: 2px 0 0 2px;
+  background: var(--bone); color: var(--ink);
 }
-form input::placeholder { color: #7a4a58; opacity: 1; }
-form button { background: var(--cobalt); border-radius: 0 6px 6px 0; }
-form button:hover { background: #3b56f5; }
+form input::placeholder { color: #665d50; opacity: 1; }
+form button { background: var(--red); border-radius: 0 2px 2px 0; }
+form button:hover { background: var(--red-lit); }
 .paints { display: flex; justify-content: center; align-items: center; gap: 14px; height: 46px; }
 .paints[hidden], form[hidden] { display: none; }
 .paints fieldset { display: flex; margin: 0; padding: 0; border: 0; }
 .paints label { position: relative; width: 44px; height: 46px; display: grid; place-items: center; }
 .paints input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.paints span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #b0647c; }
-.paints input:checked + span { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--white); }
-.paints input:focus-visible + span { outline: 3px solid var(--yolk); outline-offset: 7px; }
+.paints span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #75706a; }
+.paints input:checked + span { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--bone); }
+.paints input:focus-visible + span { outline: 3px solid var(--hazard); outline-offset: 7px; }
 .actions { display: flex; gap: 4px; }
 .actions button { flex: 1 0 auto; }
-#restock.wanted { background: var(--yolk); color: var(--ink); }
+#restock.wanted { background: var(--hazard); color: var(--ink); }
 
 dialog {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
-  padding: 30px; border: 0; border-radius: 6px; background: var(--white); color: var(--ink);
+  padding: 30px; border: 0; border-radius: 2px; background: var(--bone); color: var(--ink);
 }
-dialog::backdrop { background: rgb(255 145 175 / .72); }
-h2 { margin: 0 0 18px; font: 400 32px/1.05 "Dela Gothic One", Impact, sans-serif; }
+dialog::backdrop { background: rgb(12 10 8 / .78); }
+h2 { margin: 0 0 18px; font: 900 44px/1 "Big Shoulders Stencil", Impact, sans-serif; }
 dl { margin: 0; }
 dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
 dl .big { display: block; padding-bottom: 14px; }
-dl .big dd { font: 400 52px/1.05 "Dela Gothic One", Impact, sans-serif; color: var(--cobalt); overflow-wrap: anywhere; }
+dl .big dd { margin-top: 6px; font: 900 76px/1 "Big Shoulders Stencil", Impact, sans-serif; color: var(--red); overflow-wrap: anywhere; }
 dd { margin: 0; font-weight: 700; }
 dialog p { margin: 18px 0 22px; }
-dialog button { width: 100%; background: var(--cobalt); color: var(--white); }
-dialog button:hover { background: #3b56f5; }
+dialog button { width: 100%; background: var(--red); color: var(--bone); }
+dialog button:hover { background: var(--red-lit); }
 
 @media (max-width: 1000px) {
   .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
@@ -109,4 +114,12 @@ dialog button:hover { background: #3b56f5; }
   .paints button { padding: 0 10px; }
   .weapons { gap: 3px; }
   .weapons span { padding: 0 3px; font-size: 16px; }
+}
+@media (max-height: 640px) {
+  dialog { padding: 18px 22px; }
+  h2 { margin-bottom: 8px; font-size: 36px; }
+  dl div { padding: 2px 0; }
+  dl .big { padding-bottom: 6px; }
+  dl .big dd { font-size: 54px; }
+  dialog p { margin: 10px 0 12px; }
 }
