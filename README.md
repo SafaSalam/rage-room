@@ -28,6 +28,12 @@ Then open http://localhost:8080.
 npm test
 ```
 
+After changing anything in `src`, `css` or `vendor`, run this before committing, so returning players never get a mix of old and new files:
+
+```bash
+npm run version
+```
+
 ## How it works
 
 | File | Job |
