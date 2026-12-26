@@ -81,7 +81,32 @@ const BREAK = {
   electric() { BREAK.glass(); noise('lowpass', 400, 0.4, 1.4); tone('sawtooth', 90, 0.35, 0.25, { to: 40 }); for (let i = 0; i < 4; i++) noise('highpass', 6000, 0.02, 0.5, { at: 0.12 + i * 0.09 }); },
 };
 
+let hiss = null;
+
+// The can hisses for as long as the nozzle is held down.
+export function startHiss() {
+  if (!ctx || hiss) return;
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noiseBuffer;
+  src.loop = true;
+  f.type = 'highpass';
+  f.frequency.value = 3800;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.04);
+  src.connect(f).connect(g).connect(out);
+  src.start();
+  hiss = { src, g };
+}
+
+export function stopHiss() {
+  if (!hiss) return;
+  hiss.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+  hiss.src.stop(ctx.currentTime + 0.25);
+  hiss = null;
+}
+
 export const sound = {
+  rattle: () => ctx && !muted && [0, 0.09, 0.2, 0.28].forEach((at) => tone('triangle', vary(1500), 0.04, 0.25, { at })),
   break: (material) => ready() && BREAK[material](),
   hit: (material, force = 1) => ready(4) && (noise('lowpass', material === 'wood' ? 500 : 1100, 0.06, 0.7 * force), tone('triangle', vary(material === 'glass' ? 1900 : 190), 0.08, 0.4 * force)),
   swing: () => ready() && noise('bandpass', 500, 0.14, 0.35, { to: 1700, attack: 0.05 }),
