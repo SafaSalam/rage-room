@@ -1,0 +1,95 @@
+:root {
+  --pink: #ff91af;
+  --ink: #3d0718;
+  --floor: #7d1836;
+  --cobalt: #2340e8;
+  --white: #fff8f6;
+  --yolk: #ffc629;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  background: var(--ink);
+  color: var(--white);
+  font: 500 17px/1.4 "Familjen Grotesk", system-ui, sans-serif;
+}
+button, input { font: inherit; color: inherit; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+main { position: relative; background: var(--pink); }
+canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+canvas:focus { outline: none; }
+canvas:focus-visible { outline: 4px solid var(--cobalt); outline-offset: -4px; }
+
+button {
+  min-height: 46px; padding: 0 18px; border: 0; border-radius: 6px;
+  background: var(--floor); font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+button:hover { background: #97234a; }
+button:active { transform: translateY(2px); }
+:is(button, input):focus-visible, .weapons input:focus-visible + span { outline: 3px solid var(--yolk); outline-offset: 2px; }
+
+.bar {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 20px; align-items: center;
+  padding: 22px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.rage { position: absolute; inset: 0 0 auto; height: 10px; background: var(--floor); }
+.rage i { display: block; height: 100%; background: var(--yolk); transform: scaleX(0); transform-origin: left; }
+
+.weapons { display: flex; margin: 0; padding: 0; border: 0; gap: 4px; }
+.weapons label { position: relative; flex: 1 0 auto; }
+.weapons input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.weapons span {
+  display: grid; place-items: center; min-height: 46px; padding: 0 18px;
+  border-radius: 6px; font-weight: 700; background: var(--floor);
+}
+.weapons input:hover + span { background: #97234a; }
+.weapons input:checked + span { background: var(--white); color: var(--ink); }
+
+form { display: flex; justify-self: center; width: 100%; max-width: 520px; }
+form input {
+  flex: 1; height: 46px; padding: 0 14px; border: 0; border-radius: 6px 0 0 6px;
+  background: var(--white); color: var(--ink);
+}
+form input::placeholder { color: #7a4a58; opacity: 1; }
+form button { background: var(--cobalt); border-radius: 0 6px 6px 0; }
+form button:hover { background: #3b56f5; }
+.actions { display: flex; gap: 4px; }
+.actions button { flex: 1 0 auto; }
+#restock.wanted { background: var(--yolk); color: var(--ink); }
+
+dialog {
+  width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
+  padding: 30px; border: 0; border-radius: 6px; background: var(--white); color: var(--ink);
+}
+dialog::backdrop { background: rgb(255 145 175 / .72); }
+h2 { margin: 0 0 18px; font: 400 32px/1.05 "Dela Gothic One", Impact, sans-serif; }
+dl { margin: 0; }
+dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
+dl .big { display: block; padding-bottom: 14px; }
+dl .big dd { font: 400 52px/1.05 "Dela Gothic One", Impact, sans-serif; color: var(--cobalt); overflow-wrap: anywhere; }
+dd { margin: 0; font-weight: 700; }
+dialog p { margin: 18px 0 22px; }
+dialog button { width: 100%; background: var(--cobalt); color: var(--white); }
+dialog button:hover { background: #3b56f5; }
+
+@media (max-width: 1000px) {
+  .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  form { grid-column: 1 / -1; grid-row: 1; max-width: none; }
+}
+@media (max-width: 640px) {
+  .bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .weapons span { padding: 0 6px; }
+}
+@media (max-height: 460px) {
+  .bar { grid-template-columns: auto minmax(0, 1fr) auto; padding-top: 16px; padding-bottom: 6px; gap: 8px; }
+  form { grid-column: auto; grid-row: auto; }
+  .weapons span, .actions button, form button { padding: 0 10px; }
+}
