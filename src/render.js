@@ -1,9 +1,8 @@
 // Draws the room. Everything here reads the world and never changes it.
 import { bounds } from './geometry.js';
-import { INK, SPRITE_SCALE } from './objects.js';
+import { DISPLAY, INK, SPRITE_SCALE } from './objects.js';
 
-const DISPLAY = '"Dela Gothic One", Impact, sans-serif';
-const PINK = '#ff91af';
+const BODY = '"Barlow Semi Condensed", sans-serif';
 const rand = (a, b) => a + Math.random() * (b - a);
 
 export class Renderer {
@@ -34,7 +33,7 @@ export class Renderer {
     return { x: (clientX - r.left - this.ox) / this.scale, y: (clientY - r.top - this.oy) / this.scale };
   }
 
-  // A padded cell in Baker-Miller pink, the shade once used to calm prisoners.
+  // Painted cinder block that has taken years of abuse, under one hard light.
   paintWall({ W, H, floor }) {
     this.wallFor = `${W}x${H}`;
     const wall = (this.wall = document.createElement('canvas'));
@@ -45,37 +44,92 @@ export class Renderer {
     this.paint.height = H;
     this.drips = [];
     const c = wall.getContext('2d');
-    c.fillStyle = PINK;
-    c.fillRect(0, 0, W, H);
-    const s = 75;
-    for (let row = -1; row * s < floor + s; row++) {
-      for (let x = (row & 1) * s; x < W + s; x += s * 2) {
-        const y = row * s;
-        const g = c.createRadialGradient(x - 14, y - 20, 4, x, y, s);
-        g.addColorStop(0, '#ffb1c6');
-        g.addColorStop(0.6, '#ff94b1');
-        g.addColorStop(1, '#ee7698');
-        c.fillStyle = g;
-        c.beginPath();
-        c.moveTo(x, y - s); c.quadraticCurveTo(x + s * 0.55, y - s * 0.55, x + s, y);
-        c.quadraticCurveTo(x + s * 0.55, y + s * 0.55, x, y + s);
-        c.quadraticCurveTo(x - s * 0.55, y + s * 0.55, x - s, y);
-        c.quadraticCurveTo(x - s * 0.55, y - s * 0.55, x, y - s);
-        c.fill();
+    const grain = c.createPattern(this.grain(), 'repeat');
+    const bw = 150, bh = 70;
+    c.fillStyle = '#393632';
+    c.fillRect(0, 0, W, floor);
+    for (let row = 0; row * bh < floor; row++) {
+      for (let x = row % 2 ? -bw / 2 : 0; x < W; x += bw) {
+        const y = row * bh, tone = rand(-7, 7);
+        c.fillStyle = `rgb(${104 + tone},${100 + tone},${93 + tone})`;
+        c.fillRect(x + 2, y + 2, bw - 4, bh - 4);
+        c.fillStyle = 'rgba(255,245,225,.1)';
+        c.fillRect(x + 2, y + 2, bw - 4, 2);
+        c.fillStyle = 'rgba(0,0,0,.22)';
+        c.fillRect(x + 2, y + bh - 5, bw - 4, 3);
+        // Chipped corners.
+        if (Math.random() < 0.22) {
+          c.fillStyle = '#4a4640';
+          const cx = x + (Math.random() < 0.5 ? 2 : bw - 2), s = rand(8, 22), dir = cx < x + bw / 2 ? 1 : -1;
+          c.beginPath(); c.moveTo(cx, y + 2); c.lineTo(cx + s * dir, y + 2); c.lineTo(cx + s * 0.6 * dir, y + s * 0.5); c.lineTo(cx, y + s * 0.9); c.fill();
+        }
       }
     }
-    c.fillStyle = '#c94f74';
-    for (let row = -1; row * s < floor + s; row++) {
-      for (let x = ((row + 1) & 1) * s; x < W + s; x += s * 2) {
-        c.beginPath();
-        c.arc(x, row * s, 6, 0, Math.PI * 2);
-        c.fill();
-      }
+    // Damp running down, and soot.
+    for (let i = 0; i < W / 110; i++) {
+      const x = rand(0, W), y = rand(-60, floor * 0.5), w = rand(14, 60), h = rand(120, 420);
+      const g = c.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, 'rgba(24,18,10,0)');
+      g.addColorStop(0.2, 'rgba(24,18,10,.05)');
+      g.addColorStop(1, 'rgba(24,18,10,0)');
+      c.fillStyle = g;
+      // Many thin overlapping runs give the streak a soft, uneven edge.
+      for (let k = 0; k < 14; k++) c.fillRect(x + (rand(0, w) + rand(0, w)) / 2, y, rand(3, w * 0.35), h);
     }
-    c.fillStyle = '#7d1836';
+    for (let i = 0; i < W / 220; i++) this.blot(c, rand(0, W), rand(0, floor), rand(70, 190), '20,15,10', 0.32);
+    // Cracks left by earlier visitors.
+    for (let i = 0; i < W / 260; i++) {
+      let x = rand(0, W), y = rand(0, floor), a = rand(0, 6.28);
+      c.strokeStyle = 'rgba(18,14,10,.75)';
+      c.lineWidth = rand(1.2, 2.6);
+      c.beginPath(); c.moveTo(x, y);
+      for (let k = 0; k < 9; k++) { a += rand(-0.8, 0.8); c.lineTo((x += Math.cos(a) * rand(10, 28)), (y += Math.sin(a) * rand(10, 28))); }
+      c.stroke();
+    }
+    // Concrete floor behind a line of hazard tape.
+    c.fillStyle = '#3d3a36';
     c.fillRect(0, floor, W, H - floor);
-    c.fillStyle = '#9c2447';
-    c.fillRect(0, floor, W, 10);
+    for (let i = 0; i < W / 200; i++) this.blot(c, rand(0, W), rand(floor + 20, H), rand(40, 110), '10,8,6', 0.45);
+    c.save();
+    c.beginPath(); c.rect(0, floor, W, 15); c.clip();
+    c.fillStyle = '#b98a1f';
+    c.fillRect(0, floor, W, 15);
+    c.fillStyle = '#171513';
+    for (let x = -20; x < W; x += 44) { c.beginPath(); c.moveTo(x + 15, floor); c.lineTo(x + 37, floor); c.lineTo(x + 22, floor + 15); c.lineTo(x, floor + 15); c.fill(); }
+    c.restore();
+    c.fillStyle = grain;
+    c.fillRect(0, 0, W, H);
+    // Bright under the lamp, dark in the corners.
+    const lamp = c.createRadialGradient(W / 2, floor * 0.25, 60, W / 2, floor * 0.4, Math.hypot(W, floor) * 0.62);
+    lamp.addColorStop(0, 'rgba(255,226,170,.2)');
+    lamp.addColorStop(0.4, 'rgba(60,45,30,.04)');
+    lamp.addColorStop(1, 'rgba(8,6,4,.72)');
+    c.fillStyle = lamp;
+    c.fillRect(0, 0, W, H);
+  }
+
+  // A soft-edged stain.
+  blot(c, x, y, r, rgb, alpha) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${alpha})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  grain() {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 256;
+    const c = tile.getContext('2d'), data = c.createImageData(256, 256);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const v = Math.random();
+      data.data.fill(v < 0.5 ? 0 : 255, i, i + 3);
+      data.data[i + 3] = Math.abs(v - 0.5) * 62;
+    }
+    c.putImageData(data, 0, 0);
+    // Pores in the block.
+    for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(15,12,8,.4)'; c.beginPath(); c.arc(rand(0, 256), rand(0, 256), rand(0.6, 2.2), 0, 7); c.fill(); }
+    return tile;
   }
 
   // One puff of paint: a soft blob with a few specks thrown wide.
@@ -141,23 +195,27 @@ export class Renderer {
     this.drips = this.drips.filter((d) => d.x > x);
   }
 
+  // A missed swing knocks a crater out of the block.
   scuff(x, y) {
     const c = this.wall.getContext('2d');
     c.save();
     c.translate(x, y);
-    c.rotate(rand(0, 6));
-    c.fillStyle = 'rgba(125,24,54,.28)';
-    c.beginPath();
-    c.ellipse(0, 0, rand(16, 26), rand(8, 14), 0, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = 'rgba(61,7,24,.45)';
-    c.lineWidth = 3;
-    c.lineCap = 'round';
-    for (let i = 0; i < 4; i++) {
-      const a = rand(0, 6.28);
+    const chip = (r, color) => {
+      c.fillStyle = color;
       c.beginPath();
-      c.moveTo(Math.cos(a) * 8, Math.sin(a) * 6);
-      c.lineTo(Math.cos(a) * rand(18, 38), Math.sin(a) * rand(14, 30));
+      for (let i = 0; i < 9; i++) c.lineTo(Math.cos(i * 0.698) * r * rand(0.6, 1.2), Math.sin(i * 0.698) * r * rand(0.6, 1.2));
+      c.fill();
+    };
+    chip(23, '#99917f');
+    chip(17, '#3a352e');
+    c.strokeStyle = 'rgba(18,14,10,.8)';
+    c.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const a = rand(0, 6.28), m = a + rand(-0.4, 0.4);
+      c.beginPath();
+      c.moveTo(Math.cos(a) * 16, Math.sin(a) * 16);
+      c.lineTo(Math.cos(m) * 30, Math.sin(m) * 30);
+      c.lineTo(Math.cos(a) * rand(38, 62), Math.sin(a) * rand(38, 62));
       c.stroke();
     }
     c.restore();
@@ -217,10 +275,10 @@ export class Renderer {
   frame(room, view, dt) {
     const { c } = this, w = this.canvas.width, h = this.canvas.height;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = PINK;
+    c.fillStyle = '#2b2824';
     c.fillRect(0, 0, w, h);
     const floorY = (this.oy + room.floor * this.scale) * this.dpr;
-    c.fillStyle = '#7d1836';
+    c.fillStyle = '#1f1d1a';
     c.fillRect(0, floorY, w, h - floorY);
     const k = this.scale * this.dpr;
     c.setTransform(k, 0, 0, k, this.ox * this.dpr + rand(-1, 1) * this.shake * k, this.oy * this.dpr + rand(-1, 1) * this.shake * k);
@@ -228,7 +286,7 @@ export class Renderer {
     c.drawImage(this.wall, 0, 0);
     if (view.rage > 0.01) {
       c.globalCompositeOperation = 'multiply';
-      c.fillStyle = `rgba(255,40,40,${view.rage * 0.75})`;
+      c.fillStyle = `rgba(235,30,18,${view.rage * 0.72})`;
       c.fillRect(-room.W, -room.H, room.W * 3, room.H * 3);
       c.globalCompositeOperation = 'source-over';
     }
@@ -244,21 +302,24 @@ export class Renderer {
   // The wall itself carries the title, then the damage bill.
   sign({ x, y, w, h }, { lines, note }) {
     const { c } = this;
+    c.save();
+    c.globalAlpha = 0.9;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillStyle = INK;
-    c.font = `100px ${DISPLAY}`;
+    c.fillStyle = '#e4dbc8';
+    c.font = `900 100px ${DISPLAY}`;
     const widest = Math.max(...lines.map((l) => c.measureText(l).width));
     const room = note ? h - 50 : h;
-    const size = Math.min((w / widest) * 100, room / lines.length / 1.02, 210);
+    const size = Math.min((w / widest) * 100, room / lines.length / 0.94, 300);
     const top = y - (note ? 25 : 0);
-    c.font = `${size}px ${DISPLAY}`;
-    lines.forEach((l, i) => c.fillText(l, x, top + (i - (lines.length - 1) / 2) * size));
-    if (!note) return;
-    c.font = '700 34px "Familjen Grotesk", sans-serif';
-    const fit = Math.min(34, (34 * w) / c.measureText(note).width);
-    c.font = `700 ${fit}px "Familjen Grotesk", sans-serif`;
-    c.fillText(note, x, top + (lines.length * size) / 2 + 30);
+    c.font = `900 ${size}px ${DISPLAY}`;
+    lines.forEach((l, i) => c.fillText(l, x, top + (i - (lines.length - 1) / 2) * size * 0.88));
+    if (!note) return c.restore();
+    c.font = `700 36px ${BODY}`;
+    const fit = Math.min(36, (36 * w) / c.measureText(note).width);
+    c.font = `700 ${fit}px ${BODY}`;
+    c.fillText(note, x, top + (lines.length * size * 0.88) / 2 + 26);
+    c.restore();
   }
 
   // Shards get their own small image the first time they are drawn.
@@ -300,10 +361,10 @@ export class Renderer {
     }
     if (piece.fuse) {
       const left = Math.max(0, (piece.fuse - clock) / 1400);
-      c.strokeStyle = '#fff8f6';
+      c.strokeStyle = '#e4dbc8';
       c.lineWidth = 4;
       c.beginPath(); c.moveTo(0, -32); c.lineTo(10 * left, -34 - 18 * left); c.stroke();
-      c.fillStyle = Math.floor(clock / 60) % 2 ? '#ffc629' : '#e5352b';
+      c.fillStyle = Math.floor(clock / 60) % 2 ? '#d9a021' : '#a8231a';
       c.beginPath(); c.arc(10 * left, -36 - 18 * left, 7, 0, 7); c.fill();
     }
     c.restore();
@@ -329,26 +390,26 @@ export class Renderer {
       c.translate(p.x, p.y);
       c.globalAlpha = Math.min(1, (1 - t) * 3);
       if (p.kind === 'dust') {
-        c.globalAlpha = (1 - t) * 0.6; c.fillStyle = '#fff8f6';
+        c.globalAlpha = (1 - t) * 0.5; c.fillStyle = '#b5ab99';
         c.beginPath(); c.arc(0, 0, p.size * (0.4 + t * 0.8), 0, 7); c.fill();
       } else if (p.kind === 'coin') {
         c.scale(Math.cos(p.life / 70), 1);
-        c.fillStyle = '#ffc629'; c.strokeStyle = INK; c.lineWidth = 3;
+        c.fillStyle = '#d9a021'; c.strokeStyle = INK; c.lineWidth = 3;
         c.beginPath(); c.arc(0, 0, p.size, 0, 7); c.fill(); c.stroke();
       } else if (p.kind === 'spark') {
-        c.fillStyle = t < 0.4 ? '#fff8f6' : '#ffc629';
+        c.fillStyle = t < 0.4 ? '#e4dbc8' : '#d9a021';
         c.beginPath(); c.arc(0, 0, p.size * (1 - t), 0, 7); c.fill();
       } else if (p.kind === 'paper') {
         c.rotate(p.a * 0.4 + Math.sin(p.life / 200) * 0.5);
-        c.fillStyle = '#fff8f6'; c.strokeStyle = INK; c.lineWidth = 2.5;
+        c.fillStyle = '#e4dbc8'; c.strokeStyle = INK; c.lineWidth = 2.5;
         c.beginPath(); c.rect(-p.size * 0.35, -p.size / 2, p.size * 0.7, p.size); c.fill(); c.stroke();
       } else if (p.kind === 'ring') {
-        c.globalAlpha = 1 - t; c.strokeStyle = '#fff8f6'; c.lineWidth = 40 * (1 - t);
+        c.globalAlpha = 1 - t; c.strokeStyle = '#e4dbc8'; c.lineWidth = 40 * (1 - t);
         c.beginPath(); c.arc(0, 0, p.size * (0.2 + t * 0.8), 0, 7); c.stroke();
       } else {
-        c.font = `36px ${DISPLAY}`; c.textAlign = 'center'; c.lineJoin = 'round';
+        c.font = `700 42px ${BODY}`; c.textAlign = 'center'; c.lineJoin = 'round';
         c.lineWidth = 9; c.strokeStyle = INK; c.strokeText(p.text, 0, 0);
-        c.fillStyle = '#fff8f6'; c.fillText(p.text, 0, 0);
+        c.fillStyle = '#e4dbc8'; c.fillText(p.text, 0, 0);
       }
       c.restore();
     }
@@ -359,7 +420,7 @@ export class Renderer {
     c.save();
     c.translate(pointer.x, pointer.y);
     c.strokeStyle = INK;
-    c.lineWidth = 5;
+    c.lineWidth = 3.5;
     c.lineJoin = c.lineCap = 'round';
     const fill = (color, path) => { c.fillStyle = color; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
     if (weapon === 'bat' || weapon === 'hammer') {
@@ -371,32 +432,32 @@ export class Renderer {
       c.translate(-120, -170);
       c.rotate(-Math.atan2(120, 170));
       if (weapon === 'bat') {
-        fill('#f0b463', () => { c.moveTo(-8, 205); c.lineTo(-17, 40); c.quadraticCurveTo(-22, -28, 0, -30); c.quadraticCurveTo(22, -28, 17, 40); c.lineTo(8, 205); });
-        fill('#2340e8', () => c.roundRect(-10, 145, 20, 58, 4));
-        fill('#2340e8', () => c.roundRect(-15, 200, 30, 12, 5));
+        fill('#a3753f', () => { c.moveTo(-8, 205); c.lineTo(-17, 40); c.quadraticCurveTo(-22, -28, 0, -30); c.quadraticCurveTo(22, -28, 17, 40); c.lineTo(8, 205); });
+        fill('#2b2926', () => c.roundRect(-10, 145, 20, 58, 4));
+        fill('#2b2926', () => c.roundRect(-15, 200, 30, 12, 5));
       } else {
-        fill('#e5352b', () => c.roundRect(-10, 20, 20, 190, 6));
-        fill('#c9d2e6', () => c.roundRect(-58, -34, 116, 62, 9));
-        fill('#8b97b8', () => c.roundRect(-58, -34, 24, 62, 8));
+        fill('#a8231a', () => c.roundRect(-10, 20, 20, 190, 6));
+        fill('#8d9295', () => c.roundRect(-58, -34, 116, 62, 9));
+        fill('#62686b', () => c.roundRect(-58, -34, 24, 62, 8));
       }
     } else if (weapon === 'hands') {
       const curl = holding ? 0.45 : 1;
-      for (let i = 0; i < 4; i++) fill('#fff8f6', () => c.roundRect(-27 + i * 14, -20 - 26 * curl, 14, 40, 7));
-      fill('#fff8f6', () => c.roundRect(-29, -6, 58, 48, 16));
-      fill('#fff8f6', () => c.roundRect(-42, holding ? 0 : -8, 18, 34, 9));
-      fill('#2340e8', () => c.roundRect(-24, 38, 48, 16, 4));
+      for (let i = 0; i < 4; i++) fill('#9b7440', () => c.roundRect(-27 + i * 14, -20 - 26 * curl, 14, 40, 7));
+      fill('#9b7440', () => c.roundRect(-29, -6, 58, 48, 16));
+      fill('#9b7440', () => c.roundRect(-42, holding ? 0 : -8, 18, 34, 9));
+      fill('#2b2926', () => c.roundRect(-24, 38, 48, 16, 4));
     } else if (weapon === 'spray') {
       // The nozzle sits on the pointer; the can hangs below and to the right.
       c.rotate(-0.35);
-      fill('#fff8f6', () => c.roundRect(6, -9, 24, 20, 4));
-      fill('#c9d2e6', () => { c.moveTo(-2, 34); c.quadraticCurveTo(0, 12, 18, 12); c.quadraticCurveTo(36, 12, 38, 34); });
+      fill('#e4dbc8', () => c.roundRect(6, -9, 24, 20, 4));
+      fill('#8d9295', () => { c.moveTo(-2, 34); c.quadraticCurveTo(0, 12, 18, 12); c.quadraticCurveTo(36, 12, 38, 34); });
       fill(color, () => c.roundRect(-8, 32, 52, 96, 5));
-      fill('#fff8f6', () => c.rect(-8, 62, 52, 26));
-      fill('#c9d2e6', () => c.roundRect(-10, 124, 56, 10, 4));
+      fill('#e4dbc8', () => c.rect(-8, 62, 52, 26));
+      fill('#8d9295', () => c.roundRect(-10, 124, 56, 10, 4));
     } else {
       c.globalAlpha = 0.85;
       fill(INK, () => c.arc(0, 0, 26, 0, 7));
-      c.strokeStyle = '#fff8f6';
+      c.strokeStyle = '#e4dbc8';
       c.beginPath(); c.moveTo(0, -28); c.quadraticCurveTo(4, -46, 16, -48); c.stroke();
     }
     c.restore();
@@ -408,13 +469,13 @@ export class Renderer {
     c.translate(x - 30, floor);
     c.rotate(Math.sin(x / 60) * 0.08 - 0.12);
     c.strokeStyle = INK; c.lineWidth = 6; c.lineJoin = 'round';
-    c.fillStyle = '#2340e8';
+    c.fillStyle = '#2b2926';
     c.beginPath(); c.roundRect(-11, -560, 22, 440, 8); c.fill(); c.stroke();
-    c.fillStyle = '#ffc629';
+    c.fillStyle = '#d9a021';
     c.beginPath(); c.moveTo(-50, -130); c.lineTo(50, -130); c.lineTo(84, -4); c.lineTo(-84, -4); c.closePath(); c.fill(); c.stroke();
     c.lineWidth = 3;
     for (let i = -2; i < 3; i++) { c.beginPath(); c.moveTo(i * 18, -100); c.lineTo(i * 30, -10); c.stroke(); }
-    c.fillStyle = '#e5352b'; c.lineWidth = 6;
+    c.fillStyle = '#a8231a'; c.lineWidth = 6;
     c.beginPath(); c.roundRect(-54, -148, 108, 28, 6); c.fill(); c.stroke();
     c.restore();
   }
