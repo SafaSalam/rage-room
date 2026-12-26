@@ -11,6 +11,8 @@ export class Renderer {
     this.canvas = canvas;
     this.c = canvas.getContext('2d');
     this.particles = [];
+    this.drips = [];
+    this.stamps = {};
     this.shake = 0;
     this.calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   }
@@ -38,6 +40,10 @@ export class Renderer {
     const wall = (this.wall = document.createElement('canvas'));
     wall.width = W;
     wall.height = H;
+    this.paint = document.createElement('canvas');
+    this.paint.width = W;
+    this.paint.height = H;
+    this.drips = [];
     const c = wall.getContext('2d');
     c.fillStyle = PINK;
     c.fillRect(0, 0, W, H);
@@ -70,6 +76,69 @@ export class Renderer {
     c.fillRect(0, floor, W, H - floor);
     c.fillStyle = '#9c2447';
     c.fillRect(0, floor, W, 10);
+  }
+
+  // One puff of paint: a soft blob with a few specks thrown wide.
+  puff(c, color, x, y, specks) {
+    const r = 20;
+    let stamp = this.stamps[color];
+    if (!stamp) {
+      stamp = this.stamps[color] = document.createElement('canvas');
+      stamp.width = stamp.height = r * 4;
+      const s = stamp.getContext('2d');
+      const g = s.createRadialGradient(r * 2, r * 2, 0, r * 2, r * 2, r * 2);
+      g.addColorStop(0, color);
+      g.addColorStop(0.35, `${color}cc`);
+      g.addColorStop(1, `${color}00`);
+      s.fillStyle = g;
+      s.fillRect(0, 0, r * 4, r * 4);
+    }
+    c.drawImage(stamp, x - r, y - r, r * 2, r * 2);
+    c.fillStyle = color;
+    for (const [dx, dy, size] of specks) c.fillRect(x + dx, y + dy, size, size);
+  }
+
+  // Spray from one point to another, over the wall and whatever stands there.
+  spray(room, color, from, to) {
+    const wall = this.paint.getContext('2d');
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 5));
+    for (let i = 1; i <= steps; i++) {
+      const x = from.x + ((to.x - from.x) * i) / steps, y = from.y + ((to.y - from.y) * i) / steps;
+      const specks = Array.from({ length: 3 }, () => {
+        const a = rand(0, 6.28), d = rand(10, 34);
+        return [Math.cos(a) * d, Math.sin(a) * d, rand(1, 3)];
+      });
+      this.puff(wall, color, x, y, specks);
+      for (const { piece, at } of room.under(x, y, 20)) {
+        const image = piece.generation ? this.image(piece) : { canvas: piece.sprite, x: -piece.w / 2, y: -piece.h / 2 };
+        const c = image.canvas.getContext('2d');
+        c.save();
+        c.setTransform(SPRITE_SCALE, 0, 0, SPRITE_SCALE, -image.x * SPRITE_SCALE, -image.y * SPRITE_SCALE);
+        c.globalCompositeOperation = 'source-atop';
+        this.puff(c, color, at.x, at.y, specks);
+        c.restore();
+      }
+      if (Math.random() < 0.025 && this.drips.length < 40) this.drips.push({ color, x: x + rand(-7, 7), y, end: Math.min(room.floor, y + rand(35, 130)), size: rand(4, 7) });
+    }
+  }
+
+  runDrips(dt) {
+    const c = this.paint.getContext('2d');
+    this.drips = this.drips.filter((d) => {
+      const next = Math.min(d.end, d.y + dt * 0.06);
+      c.strokeStyle = d.color;
+      c.lineWidth = d.size;
+      c.lineCap = 'round';
+      c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x, next); c.stroke();
+      d.y = next;
+      return next < d.end;
+    });
+  }
+
+  // Clear the paint, or only the part left of x.
+  wipe(x = this.paint.width) {
+    this.paint.getContext('2d').clearRect(0, 0, x, this.paint.height);
+    this.drips = this.drips.filter((d) => d.x > x);
   }
 
   scuff(x, y) {
@@ -164,6 +233,8 @@ export class Renderer {
       c.globalCompositeOperation = 'source-over';
     }
     this.sign(room.sign, view);
+    this.runDrips(dt);
+    c.drawImage(this.paint, 0, 0);
     for (const b of room.bodies) this.piece(b, room.clock);
     this.drawParticles(dt * view.timeScale, room.floor);
     if (room.sweeping) this.broom(room.sweeping.x, room.floor);
@@ -283,7 +354,7 @@ export class Renderer {
     }
   }
 
-  weapon({ weapon, pointer, swing, holding }) {
+  weapon({ weapon, pointer, swing, holding, color }) {
     const { c } = this;
     c.save();
     c.translate(pointer.x, pointer.y);
@@ -314,6 +385,14 @@ export class Renderer {
       fill('#fff8f6', () => c.roundRect(-29, -6, 58, 48, 16));
       fill('#fff8f6', () => c.roundRect(-42, holding ? 0 : -8, 18, 34, 9));
       fill('#2340e8', () => c.roundRect(-24, 38, 48, 16, 4));
+    } else if (weapon === 'spray') {
+      // The nozzle sits on the pointer; the can hangs below and to the right.
+      c.rotate(-0.35);
+      fill('#fff8f6', () => c.roundRect(6, -9, 24, 20, 4));
+      fill('#c9d2e6', () => { c.moveTo(-2, 34); c.quadraticCurveTo(0, 12, 18, 12); c.quadraticCurveTo(36, 12, 38, 34); });
+      fill(color, () => c.roundRect(-8, 32, 52, 96, 5));
+      fill('#fff8f6', () => c.rect(-8, 62, 52, 26));
+      fill('#c9d2e6', () => c.roundRect(-10, 124, 56, 10, 4));
     } else {
       c.globalAlpha = 0.85;
       fill(INK, () => c.arc(0, 0, 26, 0, 7));
