@@ -246,6 +246,7 @@ function showReceipt() {
   $('r-best').textContent = money(best);
   sound.calm();
   $('receipt').showModal();
+  $('receipt').scrollTop = 0;
 }
 $('again').addEventListener('click', () => $('receipt').close());
 $('receipt').addEventListener('close', () => {
