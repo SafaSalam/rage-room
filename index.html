@@ -26,12 +26,24 @@
     <label><input type="radio" name="weapon" value="hammer"><span>Hammer</span></label>
     <label><input type="radio" name="weapon" value="hands"><span>Hands</span></label>
     <label><input type="radio" name="weapon" value="bomb"><span>Bomb</span></label>
+    <label><input type="radio" name="weapon" value="spray"><span>Spray</span></label>
   </fieldset>
   <form id="target">
     <label class="hidden" for="grievance">What is making you angry?</label>
     <input id="grievance" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="What’s making you angry?">
     <button type="submit">Drop it in</button>
   </form>
+  <div id="paints" class="paints" hidden>
+    <fieldset>
+      <legend class="hidden">Paint colour</legend>
+      <label style="--c:#fff8f6"><input type="radio" name="paint" value="#fff8f6" aria-label="White" checked><span></span></label>
+      <label style="--c:#1a0209"><input type="radio" name="paint" value="#1a0209" aria-label="Black"><span></span></label>
+      <label style="--c:#2340e8"><input type="radio" name="paint" value="#2340e8" aria-label="Blue"><span></span></label>
+      <label style="--c:#ffc629"><input type="radio" name="paint" value="#ffc629" aria-label="Yellow"><span></span></label>
+      <label style="--c:#1d9a5b"><input type="radio" name="paint" value="#1d9a5b" aria-label="Green"><span></span></label>
+    </fieldset>
+    <button id="wipe" type="button">Wipe wall</button>
+  </div>
   <div class="actions">
     <button id="restock" type="button">Restock</button>
     <button id="sweep" type="button">Sweep up</button>
