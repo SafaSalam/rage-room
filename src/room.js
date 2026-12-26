@@ -13,6 +13,7 @@ export const WEAPONS = {
   bat: { radius: 34, damage: 45, push: 19 },
   hammer: { radius: 26, damage: 130, push: 9 },
   hands: {},
+  spray: {},
   bomb: { radius: 330, damage: 320, push: 34 },
 };
 
@@ -147,6 +148,13 @@ export class Room {
     const cos = Math.cos(-body.angle), sin = Math.sin(-body.angle);
     const dx = x - body.position.x, dy = y - body.position.y, { c } = body.piece;
     return { x: dx * cos - dy * sin + c.x, y: dx * sin + dy * cos + c.y };
+  }
+
+  // Everything within reach of a point, with the point in its own coordinates.
+  under(x, y, reach) {
+    return this.bodies
+      .filter(({ bounds: b }) => x > b.min.x - reach && x < b.max.x + reach && y > b.min.y - reach && y < b.max.y + reach)
+      .map((body) => ({ piece: body.piece, at: this.local(body, x, y) }));
   }
 
   // A blow at (x, y). Returns whether it touched anything.
