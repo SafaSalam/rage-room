@@ -34,6 +34,13 @@ export function smash(s, value, now) {
   return amount;
 }
 
+// Let the rage drain away while the room is swept.
+export function coolDown(s, dt) {
+  s.frenzyUntil = 0;
+  s.combo = 0;
+  s.rage = Math.max(0, s.rage - dt * 0.0005);
+}
+
 export function tick(s, now, dt) {
   if (now - s.lastSmash > COMBO_WINDOW) s.combo = 0;
   if (s.frenzyUntil) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COMBO_WINDOW, FRENZY_TIME, createScore, inFrenzy, smash, tick } from '../src/score.js';
+import { COMBO_WINDOW, FRENZY_TIME, coolDown, createScore, inFrenzy, smash, tick } from '../src/score.js';
 
 test('quick smashes build a combo that raises the bill', () => {
   const s = createScore();
@@ -29,4 +29,13 @@ test('a full meter starts a frenzy that ends by itself', () => {
   tick(s, now + FRENZY_TIME + 1, 16);
   assert.equal(inFrenzy(s, now + FRENZY_TIME + 1), false);
   assert.equal(s.rage, 0);
+});
+
+test('sweeping up ends a frenzy and empties the meter', () => {
+  const s = createScore();
+  for (let i = 1; i < 20; i++) smash(s, 1, i);
+  coolDown(s, 2000);
+  assert.equal(inFrenzy(s, 20), false);
+  assert.equal(s.rage, 0);
+  assert.equal(s.total > 0, true);
 });
