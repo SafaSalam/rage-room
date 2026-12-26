@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Familjen+Grotesk:wght@500;700&amp;display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=a0a72894d4">
 </head>
 <body>
 <main>
@@ -67,7 +67,21 @@
   <button id="again" type="button">Go back in</button>
 </dialog>
 
-<script src="vendor/matter.min.js"></script>
-<script type="module" src="src/main.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "./src/audio.js": "./src/audio.js?v=a0a72894d4",
+    "./src/geometry.js": "./src/geometry.js?v=a0a72894d4",
+    "./src/label.js": "./src/label.js?v=a0a72894d4",
+    "./src/main.js": "./src/main.js?v=a0a72894d4",
+    "./src/objects.js": "./src/objects.js?v=a0a72894d4",
+    "./src/render.js": "./src/render.js?v=a0a72894d4",
+    "./src/room.js": "./src/room.js?v=a0a72894d4",
+    "./src/score.js": "./src/score.js?v=a0a72894d4"
+  }
+}
+</script>
+<script src="vendor/matter.min.js?v=a0a72894d4"></script>
+<script type="module" src="src/main.js?v=a0a72894d4"></script>
 </body>
 </html>
