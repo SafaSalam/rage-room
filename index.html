@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=overlays-content">
+<title>Rage room</title>
+<meta name="description" content="Smash plates, televisions and whatever is making you angry. Free, in your browser, no cleaning up.">
+<meta name="theme-color" content="#ff91af">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232340e8' stroke='%233d0718' stroke-width='2'/%3E%3Cpath d='M14 2l4 9-6 5 7 5-4 9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Familjen+Grotesk:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <h1 class="hidden">Rage room</h1>
+  <canvas id="room" tabindex="0" role="application" aria-label="The room. Point and press to hit things, or use the arrow keys and the space bar."></canvas>
+</main>
+
+<section class="bar" aria-label="Controls">
+  <div id="rage" class="rage" role="meter" aria-label="Rage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <fieldset class="weapons">
+    <legend class="hidden">Weapon</legend>
+    <label><input type="radio" name="weapon" value="bat" checked><span>Bat</span></label>
+    <label><input type="radio" name="weapon" value="hammer"><span>Hammer</span></label>
+    <label><input type="radio" name="weapon" value="hands"><span>Hands</span></label>
+    <label><input type="radio" name="weapon" value="bomb"><span>Bomb</span></label>
+  </fieldset>
+  <form id="target">
+    <label class="hidden" for="grievance">What is making you angry?</label>
+    <input id="grievance" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="What’s making you angry?">
+    <button type="submit">Drop it in</button>
+  </form>
+  <div class="actions">
+    <button id="restock" type="button">Restock</button>
+    <button id="sweep" type="button">Sweep up</button>
+    <button id="mute" type="button">Mute</button>
+  </div>
+</section>
+
+<p id="status" class="hidden" role="status"></p>
+
+<dialog id="receipt" aria-labelledby="receipt-title">
+  <h2 id="receipt-title">All swept up</h2>
+  <dl>
+    <div class="big"><dt>Damage</dt><dd id="r-total"></dd></div>
+    <div><dt>Things broken</dt><dd id="r-broken"></dd></div>
+    <div><dt>Longest streak</dt><dd id="r-combo"></dd></div>
+    <div><dt>Weapon of choice</dt><dd id="r-weapon"></dd></div>
+    <div><dt>Your record</dt><dd id="r-best"></dd></div>
+    <div><dt>You owe</dt><dd>Nothing</dd></div>
+  </dl>
+  <p>Drop your shoulders. Breathe out for longer than you breathe in.</p>
+  <button id="again" type="button">Go back in</button>
+</dialog>
+
+<script src="vendor/matter.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
