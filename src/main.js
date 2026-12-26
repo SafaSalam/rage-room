@@ -16,7 +16,7 @@ const store = {
 let score = createScore();
 let uses = {};
 let weapon = 'bat';
-let color = '#fff8f6';
+let color = '#c4161c';
 let pointer = null;
 let pressed = false;
 let lastSwing = -1000;
@@ -297,7 +297,7 @@ function frame(t) {
   const rage = Math.round(score.rage * 100);
   if (rage !== shownRage) {
     shownRage = rage;
-    bar.style.transform = `scaleX(${rage / 100})`;
+    bar.style.clipPath = `inset(0 ${100 - rage}% 0 0)`;
     $('rage').setAttribute('aria-valuenow', rage);
   }
   const since = now() - lastSwing;
@@ -311,7 +311,7 @@ function frame(t) {
 
 // Labels are painted into sprites once, so the lettering has to be ready first.
 await Promise.race([
-  Promise.all([document.fonts.load('40px "Dela Gothic One"'), document.fonts.load('700 34px "Familjen Grotesk"')]).catch(() => {}),
+  Promise.all([document.fonts.load('900 40px "Big Shoulders Stencil"'), document.fonts.load('700 36px "Barlow Semi Condensed"')]).catch(() => {}),
   new Promise((done) => setTimeout(done, 2500)),
 ]);
 resize();
