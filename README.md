@@ -1,1 +1,43 @@
-# rage-room
+# Rage room
+
+Smash plates, televisions and whatever is making you angry, in your browser.
+
+**Play: https://safasalam.github.io/rage-room/**
+
+- **Bat and hammer:** click or tap to hit, or hold and drag to keep swinging.
+- **Hands:** grab something and throw it.
+- **Bomb:** plant it and wait a second and a half.
+- **What's making you angry?** Type it and it arrives printed on something breakable. The text never leaves your browser.
+- **Rage:** quick smashes build a streak that multiplies the bill. Fill the yellow bar for seven seconds of triple damage.
+- **Sweep up:** clears the room and gives you a receipt.
+
+Keyboard: `1` to `4` pick a weapon, `R` restocks, `M` mutes. With the room focused, the arrow keys aim and space hits.
+
+## Run it locally
+
+There is nothing to install or build. You need Python 3, or any other static file server:
+
+```bash
+npm start
+```
+
+Then open http://localhost:8080.
+
+```bash
+npm test
+```
+
+## How it works
+
+| File | Job |
+| --- | --- |
+| `src/geometry.js` | Cuts an object into Voronoi shards around the point of impact |
+| `src/score.js` | Bill, streaks and rage |
+| `src/label.js` | Fits typed text to an object |
+| `src/objects.js` | Draws and describes every breakable thing |
+| `src/room.js` | Physics world: stock, hit, shatter, explode, sweep |
+| `src/render.js` | Draws the room and effects |
+| `src/audio.js` | Synthesised sound |
+| `src/main.js` | Input, controls and the frame loop |
+
+Physics is [matter-js](https://brm.io/matter-js/) 0.20.0 (MIT), kept in `vendor/`. Fonts load from Google Fonts.
