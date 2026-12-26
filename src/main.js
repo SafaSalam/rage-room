@@ -2,7 +2,7 @@ import { Room, WEAPONS } from './room.js';
 import { Renderer } from './render.js';
 import { coolDown, createScore, inFrenzy, multiplier, smash, tick } from './score.js';
 import { cleanLabel } from './label.js';
-import { sound, setMuted, unlock } from './audio.js';
+import { sound, setMuted, startHiss, stopHiss, unlock } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('room');
@@ -16,6 +16,7 @@ const store = {
 let score = createScore();
 let uses = {};
 let weapon = 'bat';
+let color = '#fff8f6';
 let pointer = null;
 let pressed = false;
 let lastSwing = -1000;
@@ -102,6 +103,10 @@ function press() {
       uses.bomb = (uses.bomb || 0) + 1;
       sound.fuse();
     }
+  } else if (weapon === 'spray') {
+    uses.spray = (uses.spray || 0) + 1;
+    startHiss();
+    render.spray(room, color, pointer, pointer);
   } else if (weapon === 'hammer') {
     swing(0, 1);
   } else {
@@ -114,6 +119,7 @@ function move(x, y) {
   pointer = { x: Math.max(0, Math.min(room.W, x)), y: Math.max(0, Math.min(room.H, y)), mid: room.W / 2 };
   if (!pressed) return;
   if (weapon === 'hands') room.drag(pointer.x, pointer.y);
+  if (weapon === 'spray') render.spray(room, color, from, pointer);
   // Dragging the bat or hammer through things keeps hitting them.
   const dx = x - from.x, dy = y - from.y, len = Math.hypot(dx, dy);
   if ((weapon === 'bat' || weapon === 'hammer') && len > 5 && now() - lastSwing > (weapon === 'bat' ? 110 : 220)) swing(dx / len, dy / len);
@@ -121,6 +127,7 @@ function move(x, y) {
 
 function lift() {
   pressed = false;
+  stopHiss();
   room.release();
 }
 
@@ -135,8 +142,12 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!e.isPrimary) return;
-  const p = render.toWorld(e.clientX, e.clientY);
-  move(p.x, p.y);
+  // Handwriting needs every point the browser merged into this event.
+  const merged = weapon === 'spray' && pressed && e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for (const point of merged.length ? merged : [e]) {
+    const p = render.toWorld(point.clientX, point.clientY);
+    move(p.x, p.y);
+  }
 });
 for (const type of ['pointerup', 'pointercancel']) {
   canvas.addEventListener(type, (e) => {
@@ -170,13 +181,23 @@ function choose(name) {
   weapon = name;
   lift();
   radios.forEach((r) => { r.checked = r.value === name; });
+  // The colours take the place of the text box, so the room never resizes.
+  $('paints').hidden = name !== 'spray';
+  $('target').hidden = name === 'spray';
+  if (name === 'spray') sound.rattle();
 }
 radios.forEach((r) => r.addEventListener('change', () => choose(r.value)));
 choose('bat');
 
+for (const r of document.querySelectorAll('[name=paint]')) {
+  r.addEventListener('change', () => { color = r.value; });
+  if (r.checked) color = r.value;
+}
+$('wipe').addEventListener('click', () => { render.wipe(); say('Wall wiped.'); });
+
 document.addEventListener('keydown', (e) => {
   if (e.target.id === 'grievance' || e.ctrlKey || e.metaKey || e.altKey || $('receipt').open) return;
-  if ('1234'.includes(e.key)) choose(radios[e.key - 1].value);
+  if ('12345'.includes(e.key)) choose(radios[e.key - 1].value);
   if (e.key === 'r') restock();
   if (e.key === 'm') $('mute').click();
 });
@@ -221,7 +242,7 @@ function showReceipt() {
   $('r-total').textContent = money(score.total);
   $('r-broken').textContent = score.broken;
   $('r-combo').textContent = score.bestCombo;
-  $('r-weapon').textContent = favourite ? favourite[0][0].toUpperCase() + favourite[0].slice(1) : 'Restraint';
+  $('r-weapon').textContent = favourite ? favourite[0] === 'spray' ? 'Spray paint' : favourite[0][0].toUpperCase() + favourite[0].slice(1) : 'Restraint';
   $('r-best').textContent = money(best);
   sound.calm();
   $('receipt').showModal();
@@ -268,7 +289,10 @@ function frame(t) {
   else if (!$('receipt').open) tick(score, now(), dt);
   const timeScale = now() < slowUntil ? 0.28 : 1;
   room.step(dt, timeScale, power());
-  if (room.sweeping && room.sweep(dt)) showReceipt();
+  if (room.sweeping) {
+    render.wipe(room.sweeping.x);
+    if (room.sweep(dt)) showReceipt();
+  }
   const rage = Math.round(score.rage * 100);
   if (rage !== shownRage) {
     shownRage = rage;
@@ -277,7 +301,7 @@ function frame(t) {
   }
   const since = now() - lastSwing;
   render.frame(room, {
-    ...sign(now()), rage: score.rage, timeScale, weapon, pointer,
+    ...sign(now()), rage: score.rage, timeScale, weapon, pointer, color,
     swing: since < 70 ? 1 : Math.max(0, 1 - (since - 70) / 160),
     holding: Boolean(room.held),
   }, dt);
