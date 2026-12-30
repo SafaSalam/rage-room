@@ -9,6 +9,8 @@ Smash plates, televisions and whatever is making you angry, in your browser.
 
 **Play: https://safasalam.github.io/rage-room/**
 
+![A shelf of plates, clocks and televisions, with the bill for the damage so far](docs/screenshots/room.jpg)
+
 - **Bat and hammer:** click or tap to hit, or hold and drag to keep swinging.
 - **Hands:** grab something and throw it.
 - **Bomb:** plant it and wait a second and a half.
