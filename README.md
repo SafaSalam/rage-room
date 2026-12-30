@@ -1,5 +1,10 @@
 # Rage room
 
+[![Play](https://img.shields.io/badge/Play-2EA44F)](https://safasalam.github.io/rage-room/)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Matter.js](https://img.shields.io/badge/Matter.js-4B5562)
+![HTML Canvas](https://img.shields.io/badge/HTML%20Canvas-E34F26?logo=html5&logoColor=white)
+
 Smash plates, televisions and whatever is making you angry, in your browser.
 
 **Play: https://safasalam.github.io/rage-room/**
